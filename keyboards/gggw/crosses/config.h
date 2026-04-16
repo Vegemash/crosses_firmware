@@ -29,13 +29,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * Undomment ONLY ONE of the following defines
  */
 // Using a single trackball on the right hand side
-// #define POINTING_DEVICE_RIGHT
+#define POINTING_DEVICE_RIGHT
 
 // Using a sinble trackball on the left hand side
 // #define POINTING_DEVICE_LEFT
 
 // Rocking dual trackballs!
-#define POINTING_DEVICE_COMBINED
+// #define POINTING_DEVICE_COMBINED
 
 #ifdef POINTING_DEVICE_COMBINED
 #    define POINTING_DEVICE_INVERT_Y_RIGHT

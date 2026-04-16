@@ -28,8 +28,9 @@ bool set_scrolling = false;
 
 float scroll_acc_h = 0.0;
 float scroll_acc_v = 0.0;
+uint16_t cpi = 400;
 
-const uint16_t MIN_DEFAULT_DPI = 100;
+const uint16_t MIN_DEFAULT_DPI = 200;
 const uint16_t MAX_DEFAULT_DPI = 10000;
 
 /***********************************************************************
@@ -68,8 +69,8 @@ void update_pointer_cpi(global_user_config_t* config) {
 }
 
 void change_pointer_dpi(global_user_config_t* config, bool inc) {
-    uint16_t current   = config->mse_cpi;
-    uint16_t requested = current += inc ? 50 : -50;
+    // uint16_t current   = config->mse_cpi;
+    uint16_t requested = cpi +( inc ? 50 : -50);
 
     if (requested < MIN_DEFAULT_DPI) {
 #ifdef CONSOLE_ENABLE
@@ -85,6 +86,7 @@ void change_pointer_dpi(global_user_config_t* config, bool inc) {
         return;
     }
 
+
     config->mse_cpi = requested;
 
 #ifdef POINTING_DEVICE_COMBINED
@@ -92,10 +94,12 @@ void change_pointer_dpi(global_user_config_t* config, bool inc) {
 #endif /* ifdef POINTING_DEVICE_COMBINED */
 
 #if defined(POINTING_DEVICE_LEFT) || defined(POINTING_DEVICE_RIGHT)
-    pointing_device_set_cpi(get_pointer_dpi(config));
+    pointing_device_set_cpi(requested);
+    cpi = requested;
 #endif /* ifdef POINTING_DEVICE_* */
 
     write_config_to_eeprom(&global_user_config);
+    debug_config_to_console(&global_user_config);
 }
 
 void debug_config_to_console(global_user_config_t* config) {
@@ -208,7 +212,7 @@ void housekeeping_task_kb(void) {
         memcpy(&last_config, &global_user_config, sizeof(global_user_config));
     }
 
-    should_sync = (timer_elapsed32(last_sync) > 500);
+    should_sync |= (timer_elapsed32(last_sync) > 500);
 
     if (!should_sync) {
         return;
@@ -260,12 +264,11 @@ bool oled_task_kb(void) {
 
     // clang-format off
     const char* layer_names[] = {
-        [0] = "BASE  CPI: ",
-        [1] = "PROG  CPI: ",
-        [2] = "NAVI  CPI: ",
-        [3] = "MEDIA CPI: ",
-        [4] = "FUNC  CPI: ",
-        [5] = "MOUSE CPI: ",
+        [0] = "DVORAK  CPI: ",
+        [1] = "QWERTY  CPI: ",
+        [2] = "NUMBER  CPI: ",
+        [3] = "SYMBOL  CPI: ",
+        [4] = "MOVE    CPI: ",
     };
     // clang-format on
 
@@ -276,7 +279,7 @@ bool oled_task_kb(void) {
 
     oled_write(PSTR(layer_names[get_highest_layer(layer_state)]), false);
     oled_write(cpi_str, false);
-
+    oled_write(" ", false);
     return false;
 }
 #endif /* ifdef OLED_ENABLE */
